@@ -19,6 +19,7 @@ export interface MapDocument {
   schemaVersion: 1;
   id: string;
   name: string;
+  createdAt: string;
   updatedAt: string;
   objects: EditorObject[];
 }

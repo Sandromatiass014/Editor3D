@@ -7,15 +7,27 @@ import { ObjectPalette } from '../components/ui/ObjectPalette';
 import { OutputPanel } from '../components/ui/OutputPanel';
 import { Ribbon } from '../components/layout/Ribbon';
 import { TopBar } from '../components/layout/TopBar';
+import { useHistoryShortcuts } from '../features/history/hooks/useHistoryShortcuts';
+import { useDocumentPersistence } from '../features/persistence/hooks/useDocumentPersistence';
 import { useEditorStore } from '../stores/editorStore';
 
 export default function App(): JSX.Element {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const objects = useEditorStore((state) => state.objects);
   const addObject = useEditorStore((state) => state.addObject);
+  const newProject = useEditorStore((state) => state.newProject);
+  const { saveNow, exportProject, importProject } = useDocumentPersistence();
+  useHistoryShortcuts();
+
+  const handleNewProject = (): void => {
+    const state = useEditorStore.getState();
+    if (state.hasUnsavedChanges && !window.confirm('Criar um novo projeto substituirá a cena atual. Deseja continuar?')) return;
+    newProject();
+    saveNow();
+  };
 
   return <main className="flex h-full min-h-0 flex-col bg-[#080d15] text-slate-100">
-    <TopBar />
+    <TopBar onNew={handleNewProject} onSave={saveNow} onExport={exportProject} onImport={(file) => { void importProject(file); }} />
     <Ribbon />
     <div className="relative flex min-h-0 flex-1 gap-2 p-2 sm:gap-3 sm:p-3">
       <div className="hidden lg:flex"><ObjectPalette /></div>
