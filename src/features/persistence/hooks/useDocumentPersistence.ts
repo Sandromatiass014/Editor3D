@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useEditorStore } from '../../../stores/editorStore';
 import { useHistoryStore } from '../../history/history.store';
 import { HistorySnapshot } from '../../history/history.types';
@@ -6,6 +6,7 @@ import { MapDocument } from '../../../types/editor';
 import { downloadMapDocument } from '../services/fileService';
 import { parseMapDocument } from '../services/documentService';
 import { readStoredDocument, writeStoredDocument } from '../services/storageService';
+import { createDebouncedTask } from '../services/debounce';
 
 export interface PersistenceController {
   ready: boolean;
@@ -18,8 +19,6 @@ const createSnapshot = (objects: MapDocument['objects']): HistorySnapshot => ({ 
 
 export const useDocumentPersistence = (): PersistenceController => {
   const [ready, setReady] = useState(false);
-  const saveTimer = useRef<number | null>(null);
-
   const saveNow = useCallback(() => {
     const state = useEditorStore.getState();
     if (!state.isHydrated) return;
@@ -44,21 +43,17 @@ export const useDocumentPersistence = (): PersistenceController => {
     }
     setReady(true);
 
-    const scheduleSave = (): void => {
-      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
-      saveTimer.current = window.setTimeout(saveNow, 700);
-    };
-
+    const debouncedSave = createDebouncedTask(saveNow, 700);
     const unsubscribe = useEditorStore.subscribe((state, previousState) => {
       const sceneChanged = state.objects !== previousState.objects || state.projectName !== previousState.projectName;
-      if (state.isHydrated && sceneChanged) scheduleSave();
+      if (state.isHydrated && sceneChanged) debouncedSave.schedule();
     });
 
-    if (!stored.document && !stored.error) scheduleSave();
+    if (!stored.document && !stored.error) debouncedSave.schedule();
 
     return () => {
       unsubscribe();
-      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+      debouncedSave.cancel();
     };
   }, [saveNow]);
 

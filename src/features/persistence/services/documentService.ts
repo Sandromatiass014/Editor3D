@@ -8,7 +8,7 @@ const isObjectType = (value: unknown): value is ObjectType => typeof value === '
 const isVector3 = (value: unknown): value is Vector3Tuple => Array.isArray(value) && value.length === 3 && value.every((item) => typeof item === 'number' && Number.isFinite(item));
 const isHexColor = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
 
-const validateObject = (value: unknown, ids: Set<string>, index: number): value is EditorObject => {
+const validateObject = (value: unknown, ids: Set<string>, index: number): EditorObject => {
   if (!isRecord(value)) throw new Error(`O objeto ${index + 1} não é válido.`);
   if (typeof value.id !== 'string' || value.id.length === 0 || ids.has(value.id)) throw new Error(`O objeto ${index + 1} possui um ID inválido ou duplicado.`);
   if (!isObjectType(value.type)) throw new Error(`O tipo do objeto ${index + 1} não é suportado.`);
@@ -16,7 +16,17 @@ const validateObject = (value: unknown, ids: Set<string>, index: number): value 
   if (!isVector3(value.position) || !isVector3(value.rotation) || !isVector3(value.scale)) throw new Error(`As transformações do objeto ${index + 1} são inválidas.`);
   if (!isHexColor(value.color) || typeof value.anchored !== 'boolean' || typeof value.collidable !== 'boolean') throw new Error(`As propriedades do objeto ${index + 1} são inválidas.`);
   ids.add(value.id);
-  return true;
+  return {
+    id: value.id,
+    type: value.type,
+    name: value.name,
+    position: [...value.position] as Vector3Tuple,
+    rotation: [...value.rotation] as Vector3Tuple,
+    scale: [...value.scale] as Vector3Tuple,
+    color: value.color,
+    anchored: value.anchored,
+    collidable: value.collidable,
+  };
 };
 
 export const validateMapDocument = (value: unknown): DocumentValidationResult => {
@@ -25,11 +35,11 @@ export const validateMapDocument = (value: unknown): DocumentValidationResult =>
     if (value.schemaVersion !== 1) throw new Error('A versão deste projeto não é compatível.');
     if (typeof value.id !== 'string' || value.id.length === 0) throw new Error('O projeto não possui um ID válido.');
     if (typeof value.name !== 'string' || value.name.length === 0 || value.name.length > 120) throw new Error('O nome do projeto é inválido.');
-    if (typeof value.createdAt !== 'string' || typeof value.updatedAt !== 'string') throw new Error('As datas do projeto são inválidas.');
+    if (typeof value.createdAt !== 'string' || Number.isNaN(Date.parse(value.createdAt)) || typeof value.updatedAt !== 'string' || Number.isNaN(Date.parse(value.updatedAt))) throw new Error('As datas do projeto são inválidas.');
     if (!Array.isArray(value.objects)) throw new Error('A lista de objetos do projeto é inválida.');
     const ids = new Set<string>();
-    value.objects.forEach((object, index) => validateObject(object, ids, index));
-    return { document: value as unknown as MapDocument, error: null };
+    const objects = value.objects.map((object, index) => validateObject(object, ids, index));
+    return { document: { schemaVersion: 1, id: value.id, name: value.name, createdAt: value.createdAt, updatedAt: value.updatedAt, objects }, error: null };
   } catch (error) {
     return { document: null, error: error instanceof Error ? error.message : 'Não foi possível validar o projeto.' };
   }
