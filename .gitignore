@@ -1,0 +1,13 @@
+﻿.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.trash/
+Thumbs.db
+.DS_Store
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
