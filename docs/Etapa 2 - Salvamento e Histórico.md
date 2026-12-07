@@ -42,7 +42,7 @@ O nome do projeto não ocupa operações do histórico.
 
 A suíte automatizada é executada com `npm test` usando Vitest e ambiente jsdom. Ela cobre validação e normalização de documentos, recuperação e atualização no localStorage, erros de armazenamento, limite de 5 MB, IDs duplicados, números não finitos, exportação JSON, debounce, limite de 50 estados e o fluxo integrado de edição, salvamento, recuperação, Undo e Redo.
 
-Resultado da última execução: 20 testes aprovados em 6 arquivos.
+Resultado da última execução: 21 testes aprovados em 6 arquivos.
 
 Durante a auditoria, a importação foi ajustada para reconstruir somente as propriedades permitidas do documento e dos objetos. Propriedades extras agora são descartadas antes de chegar à store. Também foram adicionadas validações de datas e testes para confirmar que documentos inválidos não substituem o mapa atual.
 
