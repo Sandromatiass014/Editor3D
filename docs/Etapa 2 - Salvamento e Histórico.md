@@ -46,4 +46,10 @@ Resultado da última execução: 21 testes aprovados em 6 arquivos.
 
 Durante a auditoria, a importação foi ajustada para reconstruir somente as propriedades permitidas do documento e dos objetos. Propriedades extras agora são descartadas antes de chegar à store. Também foram adicionadas validações de datas e testes para confirmar que documentos inválidos não substituem o mapa atual.
 
-Limitações conhecidas: a execução visual em navegador físico ainda não foi realizada neste ambiente, e o build continua emitindo um aviso de bundle JavaScript acima de 500 kB, sem falhar.
+## Parte 4 — desempenho e validação
+
+O viewport 3D passou a ser carregado sob demanda, os vendors foram separados em chunks e os objetos de cena foram memoizados para evitar rerenderizações de objetos não selecionados. Os dados estáticos da geometria da rampa também são reutilizados em vez de recriados a cada renderização.
+
+No build final, o entry principal ficou com 36,86 kB e o chunk `three-react` com 339,23 kB. O aviso acima de 500 kB permanece somente para `three-core`, com 687,75 kB, porque o runtime Three.js é o maior componente da engine; ele não é carregado no entry inicial.
+
+Os 21 testes automatizados continuam aprovados após as otimizações. Este ambiente não possui navegador ou ferramenta de captura visual, portanto os tamanhos 1440×900, 1180×820 e 844×390 não foram testados visualmente aqui.

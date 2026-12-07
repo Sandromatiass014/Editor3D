@@ -31,10 +31,11 @@
 - Architecture: modular `src/{app,components/{ui,layout},features/{editor,objects,selection,tools,ribbon,menus},engine/three,stores,types,lib,styles}`; small files, no monoliths.
 - No arbitrary code execution in browser (Script tab is future prep only).
 - Workflow: inspect repo before changes; never recreate the whole project; stop after each stage; report honestly (only claim tests actually run).
+- **Bundle optimization (Parte 4, done)**: lazy loading of the 3D viewport on demand, split vendors, memoized scene objects, shared ramp geometry. Files touched: `vite.config.ts`, `App.tsx`, `EditorCanvas.tsx`, `SceneObject.tsx`, `ObjectMesh.tsx`. Entry main chunk dropped to ~36.9 kB; `three-react` chunk ~339 kB; only remaining >500 kB chunk is `three-core` (~688 kB), loaded on demand — acceptable.
+- Tests: 6 files / 21 tests passing; TypeScript and build pass.
 
 ## Open questions & assumptions
 
 - Repo not yet connected to Git/GitHub remote — sync status must be checked/established.
-- Bundle currently >500 kB (warning on build); splitting/lazy-loading may be needed later.
-- Visual/interaction testing on real devices and console inspection not yet performed (no browser in dev environment) — needs verification.
+- Visual/interaction testing on real devices and console inspection not yet performed (no browser in dev environment) — needs verification; target viewports noted: 1440×900, 1180×820, 844×390.
 - Future stages to define: Play mode mechanics, physics engine choice, JSON schema for scene export/import, plugin API surface.
