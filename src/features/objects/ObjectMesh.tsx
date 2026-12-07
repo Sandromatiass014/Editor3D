@@ -9,6 +9,14 @@ type ObjectMeshProps = {
 };
 
 const selectionColor = '#71ffac';
+const rampVertices = new Float32Array([
+  -1, -1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
+  -1, -1, 1, 1, -1, 1, -1, 1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1,
+]);
+const rampIndices = new Uint16Array([
+  0, 1, 2, 1, 4, 2, 0, 5, 1, 0, 2, 5, 2, 4, 5, 1, 5, 4,
+  0, 3, 1, 3, 4, 1, 0, 2, 3, 2, 4, 3,
+]);
 
 export const CubeObject = ({ object, selected, onSelect }: ObjectMeshProps) => (
   <mesh onPointerDown={onSelect} castShadow={false}>
@@ -21,14 +29,8 @@ export const CubeObject = ({ object, selected, onSelect }: ObjectMeshProps) => (
 export const RampObject = ({ object, selected, onSelect }: ObjectMeshProps) => (
   <mesh onPointerDown={onSelect} castShadow={false}>
     <bufferGeometry>
-      <bufferAttribute attach="attributes-position" args={[new Float32Array([
-        -1, -1, -1, 1, -1, -1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
-        -1, -1, 1, 1, -1, 1, -1, 1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1,
-      ]), 3]} />
-      <bufferAttribute attach="index" args={[new Uint16Array([
-        0, 1, 2, 1, 4, 2, 0, 5, 1, 0, 2, 5, 2, 4, 5, 1, 5, 4,
-        0, 3, 1, 3, 4, 1, 0, 2, 3, 2, 4, 3,
-      ]), 1]} />
+      <bufferAttribute attach="attributes-position" args={[rampVertices, 3]} />
+      <bufferAttribute attach="index" args={[rampIndices, 1]} />
     </bufferGeometry>
     <meshStandardMaterial color={object.color} roughness={0.9} metalness={0.03} />
     {selected && <Edges color={selectionColor} linewidth={2.5} />}

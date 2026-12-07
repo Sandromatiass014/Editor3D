@@ -1,19 +1,18 @@
 import { TransformControls } from '@react-three/drei';
 import { ThreeEvent } from '@react-three/fiber';
-import { useRef } from 'react';
-import * as THREE from 'three';
+import { memo, useRef } from 'react';
+import type { Group } from 'three';
 import { useEditorStore } from '../../stores/editorStore';
 import { EditorObject, ToolMode } from '../../types/editor';
 import { CubeObject, CylinderObject, RampObject, SphereObject, SpawnObject } from './ObjectMesh';
 
 type SceneObjectProps = { object: EditorObject; activeTool: ToolMode };
 
-export const SceneObject = ({ object, activeTool }: SceneObjectProps) => {
-  const groupRef = useRef<THREE.Group>(null);
-  const selectedId = useEditorStore((state) => state.selectedId);
+export const SceneObject = memo(({ object, activeTool }: SceneObjectProps) => {
+  const groupRef = useRef<Group>(null);
+  const selected = useEditorStore((state) => state.selectedId === object.id);
   const selectObject = useEditorStore((state) => state.selectObject);
   const updateTransform = useEditorStore((state) => state.updateTransform);
-  const selected = selectedId === object.id;
 
   const handleSelect = (event: ThreeEvent<PointerEvent>): void => {
     event.stopPropagation();
@@ -56,4 +55,4 @@ export const SceneObject = ({ object, activeTool }: SceneObjectProps) => {
       )}
     </>
   );
-};
+});

@@ -1,6 +1,5 @@
 import { Activity, ChevronDown, Crosshair, Eye, Layers3, MousePointer2, Plus, Smartphone } from 'lucide-react';
-import { useState } from 'react';
-import { EditorCanvas } from '../engine/three/EditorCanvas';
+import { lazy, Suspense, useState } from 'react';
 import { ExplorerPanel } from '../components/ui/ExplorerPanel';
 import { MobileToolbar } from '../components/ui/MobileToolbar';
 import { ObjectPalette } from '../components/ui/ObjectPalette';
@@ -10,6 +9,11 @@ import { TopBar } from '../components/layout/TopBar';
 import { useHistoryShortcuts } from '../features/history/hooks/useHistoryShortcuts';
 import { useDocumentPersistence } from '../features/persistence/hooks/useDocumentPersistence';
 import { useEditorStore } from '../stores/editorStore';
+
+const EditorCanvas = lazy(async () => {
+  const module = await import('../engine/three/EditorCanvas');
+  return { default: module.EditorCanvas };
+});
 
 export default function App(): JSX.Element {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -33,7 +37,7 @@ export default function App(): JSX.Element {
       <div className="hidden lg:flex"><ObjectPalette /></div>
       <section className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-white/[.1] bg-[#0b1423] shadow-[inset_0_1px_0_rgba(255,255,255,.03)]">
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[2] flex items-center justify-between sm:inset-x-4 sm:top-4"><div className="pointer-events-auto flex items-center gap-2 rounded-lg border border-white/[.1] bg-[#101b2a]/90 px-2.5 py-1.5 text-[10px] text-slate-300 shadow-lg backdrop-blur"><Eye size={13} className="text-slate-400" /> Perspectiva <ChevronDown size={12} className="text-slate-500" /></div><div className="hidden items-center gap-2 rounded-lg border border-white/[.1] bg-[#101b2a]/90 px-2.5 py-1.5 text-[10px] text-emerald-300 shadow-lg backdrop-blur sm:flex"><Activity size={13} /> 60 FPS <span className="text-slate-600">•</span> DPR 1.1</div></div>
-        <EditorCanvas />
+        <Suspense fallback={<div className="flex h-full items-center justify-center bg-[#0b1423] text-xs text-slate-500">Carregando viewport 3D...</div>}><EditorCanvas /></Suspense>
         <OutputPanel />
         <div className="pointer-events-none absolute bottom-[132px] left-1/2 z-[2] hidden -translate-x-1/2 items-center gap-2 rounded-full border border-emerald-400/20 bg-[#0c171d]/80 px-3 py-1.5 text-[10px] text-emerald-200 backdrop-blur md:flex"><Crosshair size={12} /> Toque em um objeto para selecionar</div>
       </section>

@@ -1,7 +1,7 @@
 import { OrbitControls, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
-import * as THREE from 'three';
+import { DoubleSide, SRGBColorSpace } from 'three';
 import { useEditorStore } from '../../stores/editorStore';
 import { SceneObject } from '../../features/objects/SceneObject';
 
@@ -24,7 +24,7 @@ const SceneContent = (): JSX.Element => {
       <axesHelper args={[4]} position={[0, 0.02, 0]} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} onPointerDown={() => selectObject(null)}>
         <planeGeometry args={[40, 40]} />
-        <meshBasicMaterial color="#0c1727" transparent opacity={0.22} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#0c1727" transparent opacity={0.22} side={DoubleSide} />
       </mesh>
       {objects.map((object) => (
         <SceneObject key={object.id} object={object} activeTool={selectedId === object.id ? activeTool : 'select'} />
@@ -55,7 +55,7 @@ export const EditorCanvas = (): JSX.Element => {
       onPointerMissed={() => selectObject(null)}
       onCreated={({ gl }) => {
         gl.setClearColor('#0b1423');
-        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.outputColorSpace = SRGBColorSpace;
       }}
     >
       <SceneContent />

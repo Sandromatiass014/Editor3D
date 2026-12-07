@@ -6,4 +6,16 @@ export default defineConfig({
   optimizeDeps: {
     include: ['three', '@react-three/fiber', '@react-three/drei'],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'zustand'],
+          'three-core': ['three'],
+          'three-react': ['@react-three/fiber', '@react-three/drei', 'three-stdlib'],
+          'ui-vendor': ['lucide-react'],
+        },
+      },
+    },
+  },
 });
