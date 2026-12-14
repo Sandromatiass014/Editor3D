@@ -1,6 +1,6 @@
 import { OrbitControls, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DoubleSide, SRGBColorSpace } from 'three';
 import { useEditorStore } from '../../stores/editorStore';
 import { SceneObject } from '../../features/objects/SceneObject';
@@ -44,12 +44,12 @@ const DprController = ({ dpr }: { dpr: number }): null => {
   return null;
 };
 
-export const EditorCanvas = (): JSX.Element => {
+export const EditorCanvas = ({ isPlaying = false, playLayer }: { isPlaying?: boolean; playLayer?: ReactNode }): JSX.Element => {
   const selectObject = useEditorStore((state) => state.selectObject);
 
   return (
     <Canvas
-      frameloop="demand"
+      frameloop={isPlaying ? 'always' : 'demand'}
       dpr={[1, 1.5]}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => selectObject(null)}
@@ -59,6 +59,7 @@ export const EditorCanvas = (): JSX.Element => {
       }}
     >
       <SceneContent />
+      {playLayer}
     </Canvas>
   );
 };

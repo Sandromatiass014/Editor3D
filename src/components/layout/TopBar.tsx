@@ -9,9 +9,10 @@ interface TopBarProps {
   onSave: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
+  onPlay: () => void;
 }
 
-export const TopBar = ({ onNew, onSave, onExport, onImport }: TopBarProps): JSX.Element => {
+export const TopBar = ({ onNew, onSave, onExport, onImport, onPlay }: TopBarProps): JSX.Element => {
   const projectName = useEditorStore((state) => state.projectName);
   const setProjectName = useEditorStore((state) => state.setProjectName);
   const hasUnsavedChanges = useEditorStore((state) => state.hasUnsavedChanges);
@@ -37,7 +38,7 @@ export const TopBar = ({ onNew, onSave, onExport, onImport }: TopBarProps): JSX.
       <button onClick={onSave} title="Salvar projeto" className="hidden h-9 items-center gap-2 rounded-lg border border-white/[.08] bg-white/[.025] px-3 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/[.06] sm:flex" type="button"><Save size={15} /><span>Salvar</span></button>
       <button disabled aria-label="GitHub será disponibilizado em uma próxima etapa" title="GitHub será disponibilizado em uma próxima etapa" className="hidden h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-white/[.08] text-slate-600 opacity-60 sm:flex" type="button"><Github size={16} /></button>
       <button disabled aria-label="Configurações serão disponibilizadas em uma próxima etapa" title="Configurações serão disponibilizadas em uma próxima etapa" className="hidden h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-white/[.08] text-slate-600 opacity-60 sm:flex" type="button"><Settings2 size={16} /></button>
-      <button disabled title="Modo Play será disponibilizado em uma próxima etapa" className="flex h-9 w-10 items-center justify-center rounded-lg bg-emerald-400 text-[#06130c] shadow-[0_0_18px_rgba(49,231,123,.22)] opacity-70 transition hover:opacity-90 disabled:cursor-not-allowed sm:w-auto sm:gap-2 sm:px-3" type="button"><Play size={16} fill="currentColor" /><span className="hidden text-xs font-semibold sm:inline">Play em breve</span></button>
+      <button onClick={onPlay} title="Entrar no modo Play" className="flex h-9 w-10 items-center justify-center rounded-lg bg-emerald-400 text-[#06130c] shadow-[0_0_18px_rgba(49,231,123,.22)] transition hover:opacity-90 sm:w-auto sm:gap-2 sm:px-3" type="button"><Play size={16} fill="currentColor" /><span className="hidden text-xs font-semibold sm:inline">Play</span></button>
     </div>
   </header>;
 };
